@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Milestone Direct | Real Estate Investment</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+    </style>
+    
+    <!-- Tailwind Config for Custom Colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            900: '#0f172a', // Deep Navy
+                            800: '#1e293b',
+                            700: '#334155',
+                            600: '#475569',
+                            gold: '#ca8a04', // Premium accent
+                            goldlight: '#facc15',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Inline Lucide Icons to prevent CDN version conflicts (Vanilla Object vs React Component)
+        const Icons = {
+            Building: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M16 18h.01"/></svg>,
+            TrendingUp: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>,
+            PieChart: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>,
+            ShieldCheck: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>,
+            Menu: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>,
+            X: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>,
+            ChevronRight: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>,
+            User: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+            LogOut: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>,
+            DollarSign: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>,
+            FileText: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/></svg>,
+            Info: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>,
+            ArrowUpRight: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>,
+            Users: (props) => <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        };
+
+        const { 
+            Building, 
+            TrendingUp, 
+            PieChart, 
+            ShieldCheck, 
+            Menu, 
+            X, 
+            ChevronRight, 
+            User, 
+            LogOut,
+            DollarSign,
+            FileText,
+            Info,
+            ArrowUpRight,
+            Users
+        } = Icons;
+
+        // --- Mock Data ---
+
+        const OFFERINGS = [
+            {
+                id: 1,
+                title: "Milestone Growth Fund IV",
+                type: "Diversified Equity",
+                status: "Open",
+                image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=800",
+                minInvestment: 10000,
+                targetReturn: "12 - 14%",
+                term: "5 - 7 Years",
+                raised: 45000000,
+                goal: 50000000,
+                description: "A diversified portfolio of value-add multifamily properties across the Sunbelt region.",
+                highlights: ["High Growth Potential", "Tax Efficient", "Quarterly Distributions"]
+            },
+            {
+                id: 2,
+                title: "Industrial Logistics Trust",
+                type: "Debt & Income",
+                status: "Limited Availability",
+                image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&q=80&w=800",
+                minInvestment: 25000,
+                targetReturn: "8.5%",
+                term: "3 Years",
+                raised: 18500000,
+                goal: 20000000,
+                description: "Senior secured loans backed by Class A industrial logistics centers in key distribution hubs.",
+                highlights: ["Immediate Income", "Senior Secured", "Low Volatility"]
+            },
+            {
+                id: 3,
+                title: "Metropolitan Development",
+                type: "Opportunistic",
+                status: "Coming Soon",
+                image: "https://images.unsplash.com/photo-1577760258779-e787f1743009?auto=format&fit=crop&q=80&w=800",
+                minInvestment: 50000,
+                targetReturn: "16%+",
+                term: "4 Years",
+                raised: 0,
+                goal: 15000000,
+                description: "Ground-up development of a mixed-use luxury condominium project in downtown Metro.",
+                highlights: ["Max Capital Appreciation", "Top Tier Developer", "Prime Location"]
+            }
+        ];
+
+        // --- Components ---
+
+        const Navbar = ({ isLoggedIn, user, onViewChange, onLogout }) => {
+            const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+            return (
+                <nav className="bg-brand-900 text-white sticky top-0 z-50 shadow-lg border-b border-brand-800">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="flex justify-between h-20 items-center">
+                            {/* Logo */}
+                            <div 
+                                className="flex items-center cursor-pointer space-x-2" 
+                                onClick={() => onViewChange('home')}
+                            >
+                                <div className="bg-brand-gold p-2 rounded-lg">
+                                    <Building className="h-6 w-6 text-brand-900" />
+                                </div>
+                                <span className="font-bold text-xl tracking-tight">MILESTONE<span className="font-light text-brand-gold">DIRECT</span></span>
+                            </div>
+
+                            {/* Desktop Nav */}
+                            <div className="hidden md:flex items-center space-x-8">
+                                <button onClick={() => onViewChange('offerings')} className="text-gray-300 hover:text-white transition font-medium">Investments</button>
+                                <button onClick={() => onViewChange('about')} className="text-gray-300 hover:text-white transition font-medium">Why Us</button>
+                                {isLoggedIn ? (
+                                    <>
+                                        <button onClick={() => onViewChange('dashboard')} className="text-gray-300 hover:text-white transition font-medium">Portfolio</button>
+                                        <div className="flex items-center space-x-4 pl-4 border-l border-brand-700">
+                                            <div className="text-right">
+                                                <div className="text-sm font-semibold text-white">{user.name}</div>
+                                                <div className="text-xs text-brand-gold">{user.accreditationStatus}</div>
+                                            </div>
+                                            <button 
+                                                onClick={onLogout}
+                                                className="bg-brand-800 hover:bg-brand-700 p-2 rounded-full transition"
+                                            >
+                                                <LogOut className="h-4 w-4" />
+                                            </button>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <button 
+                                        onClick={() => onViewChange('login')}
+                                        className="bg-brand-gold hover:bg-yellow-500 text-brand-900 font-bold py-2 px-6 rounded-lg transition shadow-md"
+                                    >
+                                        Client Login
+                                    </button>
+                                )}
+                            </div>
+
+                            {/* Mobile Menu Button */}
+                            <div className="md:hidden">
+                                <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="text-gray-300">
+                                    {isMobileMenuOpen ? <X /> : <Menu />}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Mobile Menu */}
+                    {isMobileMenuOpen && (
+                        <div className="md:hidden bg-brand-800 border-t border-brand-700">
+                            <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                                <button onClick={() => {onViewChange('offerings'); setIsMobileMenuOpen(false)}} className="block w-full text-left px-3 py-2 text-base font-medium text-white hover:bg-brand-700 rounded">Investments</button>
+                                {isLoggedIn ? (
+                                    <>
+                                        <button onClick={() => {onViewChange('dashboard'); setIsMobileMenuOpen(false)}} className="block w-full text-left px-3 py-2 text-base font-medium text-white hover:bg-brand-700 rounded">Portfolio</button>
+                                        <button onClick={() => {onLogout(); setIsMobileMenuOpen(false)}} className="block w-full text-left px-3 py-2 text-base font-medium text-red-300 hover:bg-brand-700 rounded">Sign Out</button>
+                                    </>
+                                ) : (
+                                    <button onClick={() => {onViewChange('login'); setIsMobileMenuOpen(false)}} className="block w-full text-left px-3 py-2 text-base font-medium text-brand-gold hover:bg-brand-700 rounded">Login</button>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </nav>
+            );
+        };
+
+        const Hero = ({ onViewChange }) => (
+            <div className="relative bg-brand-900 overflow-hidden">
+                <div className="absolute inset-0">
+                    <img src="https://images.unsplash.com/photo-1460472178825-e5240623afd5?auto=format&fit=crop&q=80&w=2000" alt="City" className="w-full h-full object-cover opacity-20" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-brand-900 via-brand-900/90 to-transparent"></div>
+                </div>
+                <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32">
+                    <div className="md:w-2/3">
+                        <h1 className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight">
+                            Institutional Quality Real Estate.<br />
+                            <span className="text-brand-gold">Accessible to You.</span>
+                        </h1>
+                        <p className="text-lg md:text-xl text-gray-300 mb-8 max-w-2xl leading-relaxed">
+                            Invest directly in diversified commercial real estate portfolios alongside a firm with $2 billion in assets under management. No middleman fees. Transparent performance.
+                        </p>
+                        <div className="flex flex-col sm:flex-row gap-4">
+                            <button onClick={() => onViewChange('offerings')} className="bg-brand-gold hover:bg-yellow-500 text-brand-900 font-bold py-4 px-8 rounded-lg text-lg transition shadow-lg flex items-center justify-center">
+                                View Opportunities <ChevronRight className="ml-2 h-5 w-5" />
+                            </button>
+                            <button onClick={() => onViewChange('about')} className="bg-transparent border-2 border-white hover:bg-white hover:text-brand-900 text-white font-semibold py-4 px-8 rounded-lg text-lg transition flex items-center justify-center">
+                                How It Works
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                {/* Trust Indicators */}
+                <div className="relative bg-brand-800 border-t border-brand-700">
+                    <div className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                        <div>
+                            <div className="text-3xl font-bold text-white mb-1">$2.1B+</div>
+                            <div className="text-xs text-gray-400 uppercase tracking-wider">Transaction Volume</div>
+                        </div>
+                        <div>
+                            <div className="text-3xl font-bold text-white mb-1">14.2%</div>
+                            <div className="text-xs text-gray-400 uppercase tracking-wider">Hist. Net Return</div>
+                        </div>
+                        <div>
+                            <div className="text-3xl font-bold text-white mb-1">20,000+</div>
+                            <div className="text-xs text-gray-400 uppercase tracking-wider">Active Investors</div>
+                        </div>
+                        <div>
+                            <div className="text-3xl font-bold text-white mb-1">0%</div>
+                            <div className="text-xs text-gray-400 uppercase tracking-wider">Hidden Fees</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const OfferingCard = ({ offering, onInvest }) => {
+            const progress = (offering.raised / offering.goal) * 100;
+            
+            return (
+                <div className="bg-white rounded-xl shadow-lg hover:shadow-2xl transition duration-300 overflow-hidden border border-gray-100 flex flex-col h-full">
+                    <div className="relative h-48">
+                        <img src={offering.image} alt={offering.title} className="w-full h-full object-cover" />
+                        <div className="absolute top-4 left-4 bg-white/90 backdrop-blur text-brand-900 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
+                            {offering.type}
+                        </div>
+                        {offering.status !== 'Open' && (
+                            <div className="absolute top-4 right-4 bg-brand-900 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
+                                {offering.status}
+                            </div>
+                        )}
+                    </div>
+                    
+                    <div className="p-6 flex-grow">
+                        <h3 className="text-xl font-bold text-brand-900 mb-2">{offering.title}</h3>
+                        <p className="text-gray-500 text-sm mb-6 line-clamp-2">{offering.description}</p>
+                        
+                        <div className="grid grid-cols-2 gap-4 mb-6">
+                            <div className="bg-gray-50 p-3 rounded-lg">
+                                <div className="text-xs text-gray-500 mb-1">Target Return</div>
+                                <div className="text-lg font-bold text-brand-gold">{offering.targetReturn}</div>
+                            </div>
+                            <div className="bg-gray-50 p-3 rounded-lg">
+                                <div className="text-xs text-gray-500 mb-1">Min. Investment</div>
+                                <div className="text-lg font-bold text-brand-900">${offering.minInvestment.toLocaleString()}</div>
+                            </div>
+                            <div className="bg-gray-50 p-3 rounded-lg">
+                                <div className="text-xs text-gray-500 mb-1">Term</div>
+                                <div className="text-lg font-bold text-brand-900">{offering.term}</div>
+                            </div>
+                            <div className="bg-gray-50 p-3 rounded-lg">
+                                <div className="text-xs text-gray-500 mb-1">Payout Frequency</div>
+                                <div className="text-lg font-bold text-brand-900">Quarterly</div>
+                            </div>
+                        </div>
+
+                        <div className="mb-6">
+                            <div className="flex justify-between text-xs text-gray-500 mb-1">
+                                <span>Funded: ${offering.raised.toLocaleString()}</span>
+                                <span>Goal: ${offering.goal.toLocaleString()}</span>
+                            </div>
+                            <div className="w-full bg-gray-200 rounded-full h-2">
+                                <div className="bg-brand-900 h-2 rounded-full" style={{ width: `${progress}%` }}></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="p-6 pt-0 mt-auto">
+                        <button 
+                            onClick={() => onInvest(offering)}
+                            disabled={offering.status !== 'Open'}
+                            className={`w-full py-3 rounded-lg font-bold transition flex items-center justify-center ${
+                                offering.status === 'Open' 
+                                ? 'bg-brand-900 text-white hover:bg-brand-800' 
+                                : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                            }`}
+                        >
+                            {offering.status === 'Open' ? 'Review & Invest' : 'Unavailable'}
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        const Dashboard = ({ user, investments }) => {
+            const totalValue = investments.reduce((acc, curr) => acc + curr.amount, 0);
+            const activeProjects = investments.length;
+            const estimatedIncome = totalValue * 0.08; // Mock calculation
+
+            return (
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 fade-in">
+                    <div className="mb-8">
+                        <h1 className="text-3xl font-bold text-brand-900">Portfolio Overview</h1>
+                        <p className="text-gray-500">Welcome back, {user.name}. Here is your performance summary.</p>
+                    </div>
+
+                    {/* Stats Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                        <div className="bg-white rounded-xl p-6 shadow-md border-l-4 border-brand-gold">
+                            <div className="flex items-center justify-between mb-4">
+                                <div className="text-gray-500">Total Equity Value</div>
+                                <PieChart className="text-brand-gold h-5 w-5" />
+                            </div>
+                            <div className="text-3xl font-bold text-brand-900">${totalValue.toLocaleString()}</div>
+                            <div className="text-xs text-green-600 font-medium mt-2 flex items-center">
+                                <TrendingUp className="h-3 w-3 mr-1" /> +4.2% this quarter
+                            </div>
+                        </div>
+
+                        <div className="bg-white rounded-xl p-6 shadow-md border-l-4 border-brand-900">
+                            <div className="flex items-center justify-between mb-4">
+                                <div className="text-gray-500">Active Investments</div>
+                                <Building className="text-brand-900 h-5 w-5" />
+                            </div>
+                            <div className="text-3xl font-bold text-brand-900">{activeProjects}</div>
+                            <div className="text-xs text-gray-400 mt-2">
+                                Across {activeProjects} unique funds
+                            </div>
+                        </div>
+
+                        <div className="bg-white rounded-xl p-6 shadow-md border-l-4 border-blue-500">
+                            <div className="flex items-center justify-between mb-4">
+                                <div className="text-gray-500">Est. Annual Income</div>
+                                <DollarSign className="text-blue-500 h-5 w-5" />
+                            </div>
+                            <div className="text-3xl font-bold text-brand-900">${estimatedIncome.toLocaleString()}</div>
+                            <div className="text-xs text-gray-400 mt-2">
+                                Paid quarterly
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Investment Table */}
+                    <div className="bg-white rounded-xl shadow-md overflow-hidden">
+                        <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                            <h2 className="font-bold text-brand-900 text-lg">Your Holdings</h2>
+                            <button className="text-brand-gold hover:text-yellow-600 text-sm font-semibold">Download Statements</button>
+                        </div>
+                        {investments.length === 0 ? (
+                            <div className="p-12 text-center text-gray-500">
+                                <div className="bg-gray-100 p-4 rounded-full inline-block mb-4">
+                                    <FileText className="h-8 w-8 text-gray-400" />
+                                </div>
+                                <p>No active investments found.</p>
+                                <p className="text-sm mt-2">Visit the marketplace to start building your portfolio.</p>
+                            </div>
+                        ) : (
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left">
+                                    <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
+                                        <tr>
+                                            <th className="px-6 py-4 font-semibold">Offering</th>
+                                            <th className="px-6 py-4 font-semibold">Investment Date</th>
+                                            <th className="px-6 py-4 font-semibold">Status</th>
+                                            <th className="px-6 py-4 font-semibold text-right">Principal</th>
+                                            <th className="px-6 py-4 font-semibold text-right">Current Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-gray-100">
+                                        {investments.map((inv, idx) => (
+                                            <tr key={idx} className="hover:bg-gray-50 transition">
+                                                <td className="px-6 py-4">
+                                                    <div className="font-semibold text-brand-900">{inv.title}</div>
+                                                </td>
+                                                <td className="px-6 py-4 text-gray-500">{inv.date}</td>
+                                                <td className="px-6 py-4">
+                                                    <span className="bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-bold">Active</span>
+                                                </td>
+                                                <td className="px-6 py-4 text-right text-gray-600">${inv.amount.toLocaleString()}</td>
+                                                <td className="px-6 py-4 text-right font-bold text-brand-900">${inv.amount.toLocaleString()}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const InvestModal = ({ offering, onClose, onConfirm }) => {
+            const [amount, setAmount] = useState(offering.minInvestment);
+            const [step, setStep] = useState(1); // 1: Amount, 2: Review, 3: Success
+
+            const handleInvest = () => {
+                setStep(3);
+                // Simulate network delay
+                setTimeout(() => {
+                    onConfirm(offering, parseInt(amount));
+                }, 1500);
+            };
+
+            return (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-brand-900/80 backdrop-blur-sm fade-in">
+                    <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+                        <div className="bg-gray-50 px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                            <h3 className="font-bold text-brand-900 text-lg">
+                                {step === 1 && "Configure Investment"}
+                                {step === 2 && "Review Investment"}
+                                {step === 3 && "Processing..."}
+                            </h3>
+                            {step !== 3 && (
+                                <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+                                    <X className="h-5 w-5" />
+                                </button>
+                            )}
+                        </div>
+
+                        <div className="p-8">
+                            {step === 1 && (
+                                <div className="space-y-6">
+                                    <div className="flex items-center space-x-4">
+                                        <img src={offering.image} alt="" className="w-16 h-16 rounded-lg object-cover" />
+                                        <div>
+                                            <div className="font-bold text-brand-900">{offering.title}</div>
+                                            <div className="text-sm text-gray-500">Min: ${offering.minInvestment.toLocaleString()}</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">Investment Amount</label>
+                                        <div className="relative">
+                                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                <span className="text-gray-500 text-lg">$</span>
+                                            </div>
+                                            <input 
+                                                type="number" 
+                                                value={amount}
+                                                onChange={(e) => setAmount(Math.max(0, e.target.value))}
+                                                className="pl-8 w-full border border-gray-300 rounded-lg py-3 focus:ring-2 focus:ring-brand-gold focus:border-transparent outline-none text-lg font-semibold text-brand-900"
+                                            />
+                                        </div>
+                                        {amount < offering.minInvestment && (
+                                            <p className="text-red-500 text-sm mt-2">Minimum investment is ${offering.minInvestment.toLocaleString()}</p>
+                                        )}
+                                    </div>
+
+                                    <div className="bg-blue-50 p-4 rounded-lg text-sm text-blue-800 flex items-start">
+                                        <Info className="h-5 w-5 mr-2 flex-shrink-0" />
+                                        Funds will be drawn from your linked bank account ending in *8842.
+                                    </div>
+
+                                    <button 
+                                        onClick={() => setStep(2)}
+                                        disabled={amount < offering.minInvestment}
+                                        className="w-full bg-brand-900 hover:bg-brand-800 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold py-4 rounded-lg transition"
+                                    >
+                                        Continue
+                                    </button>
+                                </div>
+                            )}
+
+                            {step === 2 && (
+                                <div className="space-y-6">
+                                    <div className="space-y-4">
+                                        <div className="flex justify-between border-b border-gray-100 pb-2">
+                                            <span className="text-gray-500">Offering</span>
+                                            <span className="font-semibold text-brand-900">{offering.title}</span>
+                                        </div>
+                                        <div className="flex justify-between border-b border-gray-100 pb-2">
+                                            <span className="text-gray-500">Amount</span>
+                                            <span className="font-semibold text-brand-900">${parseInt(amount).toLocaleString()}</span>
+                                        </div>
+                                        <div className="flex justify-between border-b border-gray-100 pb-2">
+                                            <span className="text-gray-500">Fees</span>
+                                            <span className="font-semibold text-brand-900">$0.00</span>
+                                        </div>
+                                        <div className="flex justify-between pt-2">
+                                            <span className="font-bold text-gray-700">Total Due</span>
+                                            <span className="font-bold text-brand-gold text-xl">${parseInt(amount).toLocaleString()}</span>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-start space-x-3">
+                                        <input type="checkbox" className="mt-1 h-4 w-4 text-brand-gold rounded border-gray-300 focus:ring-brand-gold" id="terms" />
+                                        <label htmlFor="terms" className="text-xs text-gray-500">
+                                            I acknowledge that I have read the Private Placement Memorandum and understand the risks associated with this investment.
+                                        </label>
+                                    </div>
+
+                                    <div className="flex space-x-3">
+                                        <button 
+                                            onClick={() => setStep(1)}
+                                            className="flex-1 bg-white border border-gray-300 text-gray-700 font-bold py-3 rounded-lg hover:bg-gray-50 transition"
+                                        >
+                                            Back
+                                        </button>
+                                        <button 
+                                            onClick={handleInvest}
+                                            className="flex-1 bg-brand-gold hover:bg-yellow-500 text-brand-900 font-bold py-3 rounded-lg transition shadow-md"
+                                        >
+                                            Confirm Investment
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+
+                            {step === 3 && (
+                                <div className="text-center py-8 space-y-4">
+                                    <div className="mx-auto bg-green-100 rounded-full p-4 w-20 h-20 flex items-center justify-center animate-bounce">
+                                        <ShieldCheck className="h-10 w-10 text-green-600" />
+                                    </div>
+                                    <h3 className="text-2xl font-bold text-brand-900">Success!</h3>
+                                    <p className="text-gray-500">Your commitment has been recorded. You will receive a confirmation email shortly.</p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const Footer = () => (
+            <footer className="bg-brand-900 text-white pt-16 pb-8 border-t border-brand-800">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                        <div>
+                            <div className="flex items-center space-x-2 mb-4">
+                                <div className="bg-brand-gold p-1.5 rounded">
+                                    <Building className="h-5 w-5 text-brand-900" />
+                                </div>
+                                <span className="font-bold text-lg">MILESTONE<span className="font-light text-brand-gold">DIRECT</span></span>
+                            </div>
+                            <p className="text-gray-400 text-sm leading-relaxed">
+                                Democratizing access to institutional-quality real estate investments. Built on trust, transparency, and performance.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 className="font-bold mb-4">Invest</h4>
+                            <ul className="space-y-2 text-sm text-gray-400">
+                                <li className="hover:text-white cursor-pointer">Current Offerings</li>
+                                <li className="hover:text-white cursor-pointer">Past Performance</li>
+                                <li className="hover:text-white cursor-pointer">Investment Process</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 className="font-bold mb-4">Company</h4>
+                            <ul className="space-y-2 text-sm text-gray-400">
+                                <li className="hover:text-white cursor-pointer">About Us</li>
+                                <li className="hover:text-white cursor-pointer">Team</li>
+                                <li className="hover:text-white cursor-pointer">Contact</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 className="font-bold mb-4">Contact</h4>
+                            <div className="text-sm text-gray-400 space-y-2">
+                                <p>100 Financial District Blvd</p>
+                                <p>New York, NY 10005</p>
+                                <p>investor.relations@milestonedirect.com</p>
+                                <p>(800) 555-0199</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="border-t border-brand-800 pt-8 text-xs text-gray-500 text-center leading-relaxed">
+                        <p className="mb-4">
+                            DISCLAIMER: This website is for informational purposes only and does not constitute an offer to sell or a solicitation of an offer to buy any securities. 
+                            Past performance is not indicative of future results. Real estate investments involve a high degree of risk, including the possible loss of principal.
+                            Target returns are projections only and are not guaranteed.
+                        </p>
+                        <p>&copy; 2024 Milestone Direct Capital Management, LLC. All rights reserved.</p>
+                    </div>
+                </div>
+            </footer>
+        );
+
+        const LoginPage = ({ onLogin, onCancel }) => {
+            const [email, setEmail] = useState('demo@milestone.com');
+            const [password, setPassword] = useState('password');
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                onLogin({ name: "Alex Mercer", accreditationStatus: "Accredited Investor" });
+            };
+
+            return (
+                <div className="min-h-[calc(100vh-80px)] bg-gray-50 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-8">
+                        <div className="text-center mb-8">
+                            <div className="bg-brand-900 p-3 rounded-xl inline-block mb-4">
+                                <User className="h-8 w-8 text-brand-gold" />
+                            </div>
+                            <h2 className="text-2xl font-bold text-brand-900">Investor Login</h2>
+                            <p className="text-gray-500 text-sm mt-2">Access your secure portal</p>
+                        </div>
+                        <form onSubmit={handleSubmit} className="space-y-6">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                                <input 
+                                    type="email" 
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-gold focus:border-transparent outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                                <input 
+                                    type="password" 
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-gold focus:border-transparent outline-none"
+                                />
+                            </div>
+                            <button className="w-full bg-brand-900 hover:bg-brand-800 text-white font-bold py-3 rounded-lg transition shadow-lg">
+                                Secure Sign In
+                            </button>
+                        </form>
+                        <div className="mt-6 text-center">
+                            <button onClick={onCancel} className="text-sm text-gray-500 hover:text-brand-gold">
+                                Return to Home
+                            </button>
+                        </div>
+                        <div className="mt-8 pt-6 border-t border-gray-100 text-center text-xs text-gray-400">
+                            Protected by 256-bit SSL Encryption
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- Main App ---
+
+        const App = () => {
+            const [currentView, setCurrentView] = useState('home');
+            const [user, setUser] = useState(null);
+            const [selectedOffering, setSelectedOffering] = useState(null);
+            const [userInvestments, setUserInvestments] = useState([]);
+
+            // Check for persistent session in a real app, mock here
+            
+            const handleLogin = (userData) => {
+                setUser(userData);
+                setCurrentView('dashboard');
+                // Mock initial investment data
+                setUserInvestments([
+                    {
+                        title: "Milestone Growth Fund III",
+                        amount: 25000,
+                        date: "2023-11-15"
+                    }
+                ]);
+            };
+
+            const handleLogout = () => {
+                setUser(null);
+                setCurrentView('home');
+                setUserInvestments([]);
+            };
+
+            const openInvestModal = (offering) => {
+                if (!user) {
+                    setCurrentView('login');
+                    return;
+                }
+                setSelectedOffering(offering);
+            };
+
+            const confirmInvestment = (offering, amount) => {
+                const newInvestment = {
+                    title: offering.title,
+                    amount: amount,
+                    date: new Date().toISOString().split('T')[0]
+                };
+                setUserInvestments([...userInvestments, newInvestment]);
+                setTimeout(() => {
+                    setSelectedOffering(null);
+                    setCurrentView('dashboard');
+                }, 1000);
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col">
+                    <Navbar 
+                        isLoggedIn={!!user} 
+                        user={user} 
+                        onViewChange={setCurrentView} 
+                        onLogout={handleLogout} 
+                    />
+
+                    <main className="flex-grow">
+                        {currentView === 'home' && (
+                            <div className="fade-in">
+                                <Hero onViewChange={setCurrentView} />
+                                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+                                    <div className="text-center mb-16">
+                                        <h2 className="text-3xl font-bold text-brand-900 mb-4">Current Opportunities</h2>
+                                        <p className="text-gray-500 max-w-2xl mx-auto">
+                                            Our investment committee has approved the following opportunities for immediate funding.
+                                        </p>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                                        {OFFERINGS.map(offering => (
+                                            <OfferingCard 
+                                                key={offering.id} 
+                                                offering={offering} 
+                                                onInvest={openInvestModal} 
+                                            />
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {currentView === 'offerings' && (
+                             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 fade-in">
+                                <h1 className="text-3xl font-bold text-brand-900 mb-8">Investment Marketplace</h1>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                                    {OFFERINGS.map(offering => (
+                                        <OfferingCard 
+                                            key={offering.id} 
+                                            offering={offering} 
+                                            onInvest={openInvestModal} 
+                                        />
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {currentView === 'dashboard' && user && (
+                            <Dashboard user={user} investments={userInvestments} />
+                        )}
+
+                        {currentView === 'login' && (
+                            <LoginPage onLogin={handleLogin} onCancel={() => setCurrentView('home')} />
+                        )}
+
+                        {/* About/Generic Placeholder Page */}
+                        {currentView === 'about' && (
+                            <div className="max-w-4xl mx-auto px-4 py-20 text-center fade-in">
+                                <h1 className="text-4xl font-bold text-brand-900 mb-6">Built on Integrity</h1>
+                                <p className="text-lg text-gray-600 leading-relaxed mb-8">
+                                    At Milestone Direct, we believe that real estate investing should be transparent, accessible, and profitable. 
+                                    By leveraging technology, we remove the high fees associated with traditional private equity, 
+                                    passing those savings directly to our investors.
+                                </p>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
+                                    <div className="p-6 bg-white shadow-lg rounded-xl">
+                                        <ShieldCheck className="h-10 w-10 text-brand-gold mx-auto mb-4" />
+                                        <h3 className="font-bold text-lg mb-2">Due Diligence</h3>
+                                        <p className="text-sm text-gray-500">Rigorous 50-point inspection on every asset we acquire.</p>
+                                    </div>
+                                    <div className="p-6 bg-white shadow-lg rounded-xl">
+                                        <Users className="h-10 w-10 text-brand-gold mx-auto mb-4" />
+                                        <h3 className="font-bold text-lg mb-2">Alignment</h3>
+                                        <p className="text-sm text-gray-500">We invest our own capital alongside yours in every deal.</p>
+                                    </div>
+                                    <div className="p-6 bg-white shadow-lg rounded-xl">
+                                        <TrendingUp className="h-10 w-10 text-brand-gold mx-auto mb-4" />
+                                        <h3 className="font-bold text-lg mb-2">Performance</h3>
+                                        <p className="text-sm text-gray-500">Consistent quarterly distributions and capital appreciation.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </main>
+
+                    <Footer />
+
+                    {selectedOffering && (
+                        <InvestModal 
+                            offering={selectedOffering} 
+                            onClose={() => setSelectedOffering(null)} 
+                            onConfirm={confirmInvestment} 
+                        />
+                    )}
+                </div>
+            );
+        };
+        
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
